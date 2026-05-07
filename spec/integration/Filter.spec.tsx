@@ -1,7 +1,36 @@
+import { render, screen } from "@testing-library/react";
+import ue from "@testing-library/user-event";
+import { App } from "src/App";
+
 describe('Список задач', () => {
+    const userEvent = ue.setup({
+        advanceTimers: jest.advanceTimersByTime,
+    });
+
     // не содержит выполненные задачи
     // после нажатия на кнопку фильтрации
-    it.todo('с включенным фильтром');
+    it('с включенным фильтром', async () => {
+        render(<App />);
+
+        const input = screen.getByPlaceholderText(/например, введите/i);
+        const addBtn = screen.getByRole('button', { name: /Добавить/i });
+
+        await userEvent.type(input, 'Task 1');
+        await userEvent.click(addBtn);
+
+        await userEvent.type(input, 'Task 2');
+        await userEvent.click(addBtn);
+
+        const checkboxes = screen.getAllByRole('checkbox');
+        await userEvent.click(checkboxes[0]);
+
+        const activeFilterBtn = screen.getByRole('button', { name: /активные/i });
+        await userEvent.click(activeFilterBtn);
+
+        expect(screen.queryByText('Task 1')).not.toBeInTheDocument();
+        expect(screen.getByText('Task 2')).toBeInTheDocument();
+
+    });
     
     // показывает как выполненные, так и не выполненные задачи
     // после повторного нажатия на кнопку фильтрации
