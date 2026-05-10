@@ -1,22 +1,28 @@
-import { configureStore } from '@reduxjs/toolkit'
+import { combineReducers, configureStore } from '@reduxjs/toolkit'
 import taskListReducer from './taskSlice';
 import { loadState, saveState } from 'src/utils/persist';
 
-const persistedState = loadState();
-
-export const store = configureStore({
-  reducer: {
-    taskList: taskListReducer
-  },
-  devTools: true,
-  preloadedState: persistedState,
-})
-
-store.subscribe(() => {
-  saveState({
-    ...store.getState()
-  });
+const rootReducer = combineReducers({
+  taskList: taskListReducer,
 });
 
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+export const setupStore = (preloadedState?: Partial<RootState>) => {
+  const store = configureStore({
+    reducer: rootReducer,
+    preloadedState,
+  });
+
+  store.subscribe(() => {
+    saveState({
+      ...store.getState()
+    });
+  });
+
+  return store;
+};
+
+export const store = setupStore(loadState());
+
+export type RootState = ReturnType<typeof rootReducer>;
+export type AppStore = ReturnType<typeof setupStore>;
+export type AppDispatch = AppStore['dispatch'];
