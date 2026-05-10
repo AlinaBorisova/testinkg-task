@@ -1,10 +1,10 @@
 import { useDispatch, useSelector } from "react-redux";
 import { Empty } from "src/components/Empty";
 import { List } from "src/components/List";
-import { deleteTask, tasksSelector, toggleTask } from "src/store/taskSlice";
+import { deleteTask, selectVisibleTasks, toggleTask } from "src/store/taskSlice";
 
 export const TaskList = () => {
-  const items = useSelector(tasksSelector);
+  const items = useSelector(selectVisibleTasks);
   const dispatch = useDispatch();
 
   const handleDelete = (id: Task["id"]) => {
