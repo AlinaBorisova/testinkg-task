@@ -5,11 +5,13 @@ import { RootState } from "./configureStore";
 export interface taskListState {
   list: Task[];
   notification: string;
+  filter: string;
 }
 
 const initialState: taskListState = {
   list: [],
   notification: "",
+  filter: "all"
 };
 
 export const taskListSlice = createSlice({
@@ -50,6 +52,9 @@ export const taskListSlice = createSlice({
     clearNotification: (state) => {
       state.notification = "";
     },
+    setFilter: (state, action: PayloadAction<string>) => {
+      state.filter = action.payload;
+    },
   },
 });
 
@@ -59,6 +64,7 @@ export const {
   deleteTask,
   toggleTask,
   clearNotification,
+  setFilter
 } = taskListSlice.actions;
 
 export default taskListSlice.reducer;
@@ -75,3 +81,20 @@ export const uncompleteCount = (state: RootState) =>
 
 export const getNotification = (state: RootState) =>
   state.taskList.notification
+
+export const selectCurrentFilter = (state: RootState) => state.taskList.filter;
+
+export const selectVisibleTasks = (state: RootState) => {
+  const tasks = state.taskList.list;
+  const filter = state.taskList.filter;
+
+  if (filter === 'active') {
+    return tasks.filter(task => !task.done);
+  }
+  
+  if (filter === 'completed') {
+    return tasks.filter(task => task.done);
+  }
+
+  return tasks;
+};
