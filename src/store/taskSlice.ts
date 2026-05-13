@@ -19,11 +19,16 @@ export const taskListSlice = createSlice({
   initialState,
   reducers: {
     addTask: (state, action: PayloadAction<Task["header"]>) => {
-      state.list.push({
-        id: crypto.randomUUID(),
-        header: action.payload,
-        done: false,
-      });
+      const activeTasks = state.list.filter(item => !item.done);
+
+      if (activeTasks.length < 10) {
+        state.list.push({
+          id: crypto.randomUUID(),
+          header: action.payload,
+          done: false,
+        });
+      }
+      
     },
     completeTask: (state, action: PayloadAction<Task["id"]>) => {
       const task = state.list.find((x) => x.id === action.payload);
@@ -88,13 +93,12 @@ export const selectVisibleTasks = (state: RootState) => {
   const tasks = state.taskList.list;
   const filter = state.taskList.filter;
 
-  if (filter === 'active') {
-    return tasks.filter(task => !task.done);
-  }
-  
-  if (filter === 'completed') {
-    return tasks.filter(task => task.done);
-  }
+  const activeTasks = tasks.filter(task => !task.done).slice(0, 10);
+  const completedTasks = tasks.filter(task => task.done);
 
-  return tasks;
+  if (filter === 'active') return activeTasks;
+  
+  if (filter === 'completed') return completedTasks;
+
+  return [...activeTasks, ...completedTasks];
 };
