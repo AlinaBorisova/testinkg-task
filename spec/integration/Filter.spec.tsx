@@ -62,4 +62,22 @@ describe('Список задач', () => {
         const tasks = screen.getAllByRole('listitem');
         expect(tasks).toHaveLength(2);
     });
+
+    it('показывает сообщение "Выполненных задач нет", если в списке нет завершенных задач', async () => {
+        render(<App />, {
+            wrapper: JestStoreProvider,
+        });
+
+        const input = screen.getByPlaceholderText(/например, введите/i);
+        const addBtn = screen.getByRole('button', { name: /Добавить/i });
+
+        await userEvent.type(input, 'Task 1');
+        await userEvent.click(addBtn);
+
+        const completedFilterBtn = screen.getByRole('button', { name: /выполненные/i });
+        await userEvent.click(completedFilterBtn);
+
+        expect(screen.queryByText('Task 1')).not.toBeInTheDocument();
+        expect(await screen.findByText(/выполненных задач нет/i)).toBeInTheDocument();
+    });
 });
