@@ -26,5 +26,27 @@ describe('Оповещение при вополнении задачи', () => 
         expect(await screen.findByText(/Задача "Task 1" завершена/i)).toBeInTheDocument();
     });
 
-    it.todo('одновременно может отображаться только одно');
+    it('одновременно может отображаться только одно', async () => {
+        render(<App />, {
+            wrapper: JestStoreProvider,
+        });
+
+        const input = screen.getByPlaceholderText(/например, введите/i);
+        const addBtn = screen.getByRole('button', { name: /Добавить/i });
+
+        await userEvent.type(input, 'Task 1');
+        await userEvent.click(addBtn);
+        await userEvent.type(input, 'Task 2');
+        await userEvent.click(addBtn);
+
+        const checkboxes = screen.getAllByRole('checkbox');
+        await userEvent.click(checkboxes[0]);
+        await userEvent.click(checkboxes[1]);
+
+        expect(await screen.findByText(/Задача "Task 2" завершена/i)).toBeInTheDocument();
+        expect(screen.queryByText(/Задача "Task 1" завершена/i)).not.toBeInTheDocument();
+
+        const notifications = document.querySelectorAll('.notifier-wrapper');
+        expect(notifications).toHaveLength(1);
+    });
 });
