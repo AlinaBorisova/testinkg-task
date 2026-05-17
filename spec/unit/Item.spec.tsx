@@ -38,5 +38,19 @@ describe('Элемент списка задач', () => {
         expect(screen.getByText("Без названия")).toBeInTheDocument();
     });
 
-    it.todo('нельзя удалять невыполненные задачи');
+    it('нельзя удалять невыполненные задачи', () => {
+        const mockDelete = jest.fn();
+        const mockToggle = jest.fn();
+        render(
+            <Item
+                id="1"
+                header=""
+                done={false}
+                onDelete={mockDelete}
+                onToggle={mockToggle}
+            />
+        );
+
+        expect(screen.getByRole('button', { name: /Удалить/i })).toBeDisabled();
+    });
 });
