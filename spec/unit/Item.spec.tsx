@@ -1,7 +1,12 @@
 import { Item } from "src/components/Item";
 import { render, screen } from "@testing-library/react";
+import ue from '@testing-library/user-event';
 
 describe('Элемент списка задач', () => {
+    const userEvent = ue.setup({
+        advanceTimers: jest.advanceTimersByTime
+    });
+
     it('название не должно быть больше 32 символов', () => {
         const longTitle = "Эта строка точно больше тридцати двух символов";
         const mockDelete = jest.fn();
@@ -53,4 +58,24 @@ describe('Элемент списка задач', () => {
 
         expect(screen.getByRole('button', { name: /Удалить/i })).toBeDisabled();
     });
+
+    it('при нажатии на текст задачи (или на чекбокс) вызывается функция onToggle', async () => {
+        const mockDelete = jest.fn();
+        const mockToggle = jest.fn();
+
+        render(
+            <Item
+                id="1"
+                header=""
+                done={false}
+                onDelete={mockDelete}
+                onToggle={mockToggle}
+            />
+        );
+
+        const checkbox = screen.getByRole('checkbox');
+        await userEvent.click(checkbox);
+
+        expect(mockToggle).toHaveBeenCalledWith('1');
+    })
 });
