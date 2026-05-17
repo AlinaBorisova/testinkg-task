@@ -22,7 +22,21 @@ describe('Элемент списка задач', () => {
         expect(screen.queryByText(longTitle)).not.toBeInTheDocument();
     });
 
+    it('название не должно быть пустым', () => {
+        const mockDelete = jest.fn();
+        const mockToggle = jest.fn();
+        render(
+            <Item
+                id="1"
+                header=""
+                done={false}
+                onDelete={mockDelete}
+                onToggle={mockToggle}
+            />
+        );
 
-    it.todo('название не должно быть пустым');
+        expect(screen.getByText("Без названия")).toBeInTheDocument();
+    });
+
     it.todo('нельзя удалять невыполненные задачи');
 });
