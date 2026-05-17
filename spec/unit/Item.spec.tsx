@@ -77,5 +77,24 @@ describe('Элемент списка задач', () => {
         await userEvent.click(checkbox);
 
         expect(mockToggle).toHaveBeenCalledWith('1');
-    })
+    });
+
+    it('отображает текст зачеркнутым, если задача выполнена', () => {
+        const mockDelete = jest.fn();
+        const mockToggle = jest.fn();
+
+        const { container } = render(
+            <Item
+                id="1"
+                header="Выполненная задача"
+                done={true}
+                onDelete={mockDelete}
+                onToggle={mockToggle}
+            />
+        );
+
+        const strikeElement = container.querySelector('s');
+        expect(strikeElement).toBeInTheDocument();
+        expect(strikeElement?.textContent).toBe("Выполненная задача");
+    });
 });
