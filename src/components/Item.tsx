@@ -6,6 +6,8 @@ type Props = Task & {
 };
 
 export const Item = (props: Props) => {
+  const rowHeader = props.header.trim().length > 0 ? props.header : "Без названия";
+  const displayHeader = rowHeader.length > 32 ? rowHeader.slice(0, 32) : rowHeader; 
   return (
     <li className="item-wrapper">
       <input
@@ -15,7 +17,7 @@ export const Item = (props: Props) => {
         onChange={() => props.onToggle(props.id)}
       />
       <label htmlFor={props.id} onClick={() => props.onToggle(props.id)}>
-        {props.done ? <s>{props.header}</s> : props.header}
+        {props.done ? <s>{displayHeader}</s> : displayHeader}
       </label>
       <DeleteButton
         disabled={!props.done}

@@ -79,7 +79,8 @@
     background-color: #484F59;
     border: 1px solid #363b42;
     border-radius: 4px;
-
+    cursor: pointer;
+    
     outline: none;
 }
 
@@ -100,6 +101,7 @@
 
 .button-with-icon:disabled {
     opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .empty-wrapper {
@@ -136,4 +138,21 @@
     width: 100%;
 
     border-bottom: 1px dotted rgba(255, 255, 255, 0.1);
+}
+
+.filters-container {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.filter-btn {
+    height: auto;
+    padding: 6px 10px;
+}
+
+.filter-btn.active {
+    background: #747474;
 }

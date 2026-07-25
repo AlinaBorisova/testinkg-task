@@ -5,11 +5,13 @@ import { RootState } from "./configureStore";
 export interface taskListState {
   list: Task[];
   notification: string;
+  filter: string;
 }
 
 const initialState: taskListState = {
   list: [],
   notification: "",
+  filter: "all"
 };
 
 export const taskListSlice = createSlice({
@@ -17,11 +19,16 @@ export const taskListSlice = createSlice({
   initialState,
   reducers: {
     addTask: (state, action: PayloadAction<Task["header"]>) => {
-      state.list.push({
-        id: crypto.randomUUID(),
-        header: action.payload,
-        done: false,
-      });
+      const activeTasks = state.list.filter(item => !item.done);
+
+      if (activeTasks.length < 10) {
+        state.list.push({
+          id: crypto.randomUUID(),
+          header: action.payload,
+          done: false,
+        });
+      }
+      
     },
     completeTask: (state, action: PayloadAction<Task["id"]>) => {
       const task = state.list.find((x) => x.id === action.payload);
@@ -50,6 +57,9 @@ export const taskListSlice = createSlice({
     clearNotification: (state) => {
       state.notification = "";
     },
+    setFilter: (state, action: PayloadAction<string>) => {
+      state.filter = action.payload;
+    },
   },
 });
 
@@ -59,6 +69,7 @@ export const {
   deleteTask,
   toggleTask,
   clearNotification,
+  setFilter
 } = taskListSlice.actions;
 
 export default taskListSlice.reducer;
@@ -75,3 +86,19 @@ export const uncompleteCount = (state: RootState) =>
 
 export const getNotification = (state: RootState) =>
   state.taskList.notification
+
+export const selectCurrentFilter = (state: RootState) => state.taskList.filter;
+
+export const selectVisibleTasks = (state: RootState) => {
+  const tasks = state.taskList.list;
+  const filter = state.taskList.filter;
+
+  const activeTasks = tasks.filter(task => !task.done).slice(0, 10);
+  const completedTasks = tasks.filter(task => task.done);
+
+  if (filter === 'active') return activeTasks;
+  
+  if (filter === 'completed') return completedTasks;
+
+  return [...activeTasks, ...completedTasks];
+};

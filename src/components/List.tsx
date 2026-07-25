@@ -6,14 +6,21 @@ type Props = {
   onToggle: (id: Task["id"]) => void;
 };
 
-export const List = ({ items, onDelete, onToggle }: Props) => (
-  <ul className="task-list tasks">
-    {items.map((item) => (
-      <Item
-        {...item}
-        key={item.id}
-        onDelete={onDelete}
-        onToggle={onToggle} />
-    ))}
-  </ul>
-);
+export const List = ({ items, onDelete, onToggle }: Props) => {
+
+  const activeTasks = items.filter(t => !t.done).slice(0, 10);
+  const completedTasks = items.filter(t => t.done);
+  const displayItems = [...activeTasks, ...completedTasks];
+
+  return (
+    <ul className="task-list tasks">
+      {displayItems.map((item) => (
+        <Item
+          {...item}
+          key={item.id}
+          onDelete={onDelete}
+          onToggle={onToggle} />
+      ))}
+    </ul>
+  )
+};

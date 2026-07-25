@@ -1,10 +1,14 @@
 import { Provider } from "react-redux";
-import { store } from "src/store/configureStore";
+import { useMemo } from "react";
+import { setupStore, store } from "src/store/configureStore";
 
 type Props = {
     children: React.ReactNode
 }
 
-export const JestStoreProvider = ({ children }: Props) => (
-    <Provider store={store}>{children}</Provider>
-);
+export const JestStoreProvider = ({ children }: Props) => {
+    const store = useMemo(() => setupStore(), []);
+    return (
+        <Provider store={store}>{children}</Provider>
+    )
+};
